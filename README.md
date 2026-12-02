@@ -70,7 +70,7 @@ The OptimalBattery project implements the analyses underlying the paper **"Multi
 |--------|-------------|
 | `scripts/_3experimental_design/_1hcp_task_covariance.py` | HCP task covariance matrices & baseline noise estimation (Fig 3a-b) |
 | `scripts/_3experimental_design/_2sim_blocked_vs_interspersed.py` | Simulate grouped vs interspersed design reliability (Fig 3c-d) |
-| `scripts/_3experimental_design/_3.temporal_autocorrelation.py` | Temporal autocorrelation analysis on MDTB (Fig 4a) |
+| `scripts/_3experimental_design/_3.temporal_autocorrelation.py` | Temporal autocorrelation on MDTB: contrast variance by task distance (Fig 4a) |
 | `scripts/_3experimental_design/_4.carryover.py` | Task carryover effect estimation (Fig 4b) |
 
 **Figures:** `paper_figures/3.experimental_design.ipynb`

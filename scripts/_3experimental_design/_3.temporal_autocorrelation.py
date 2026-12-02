@@ -1,13 +1,14 @@
 """
-Temporal autocorrelation of the noise in the MDTB data (Fig 4a):
-covariance between the residual activity patterns of two tasks in the same run,
-as a function of how many task positions they were apart.
+Temporal autocorrelation of the noise in the MDTB data (Fig 4a).
+Computes the covariance between the residual patterns of the tasks in each run, in presentation order,
+and saves it to eval_tsvs/temporal_autocorrelation_cov.npy (subjects x runs x position x position).
+The contrast variance by task distance is plotted in paper_figures/3.experimental_design.ipynb.
 """
+import os
 import numpy as np
-import matplotlib.pyplot as plt
 from Functional_Fusion.dataset import DataSetMDTB
 import OptimalBattery.util as ut
-from OptimalBattery.global_config import data_dir, save_dir
+from OptimalBattery.global_config import data_dir, repo_dir
 
 # Load the activity patterns per task and run (cortex), relative to rest
 dataset = DataSetMDTB(f'{data_dir}/FunctionalFusion_new/MDTB')
@@ -21,7 +22,8 @@ for cond in np.unique(info['cond_num']):
     data[:, rows, :] -= data[:, rows, :].mean(axis=1, keepdims=True)
 
 # Sort the tasks of each run into the order in which they were presented
-data, info = ut.sort_by_presentation_order(data, info, ut.load_mdtb_task_order())
+mdtb_task_order = ut.load_mdtb_task_order()
+data, info = ut.sort_by_presentation_order(data, info, mdtb_task_order)
 runs = np.unique(info['run'])
 n_sub = data.shape[0]
 n_tasks = len(np.unique(info['task_num_orig']))
@@ -32,24 +34,5 @@ for s in range(n_sub):
     for r, run in enumerate(runs):
         cov[s, r] = np.cov(data[s, info['run'].values == run, :])
 cov[cov == 0] = np.nan         # rest is all zeros after recentering: ignore it
-cov = np.nanmean(cov, axis=1)  # average across runs
 
-# Mean covariance of all pairs of tasks that were `lag` positions apart, per subject
-lags = np.arange(1, n_tasks)
-cov_by_lag = np.zeros((n_sub, len(lags)))
-for s in range(n_sub):
-    for j, lag in enumerate(lags):
-        pairs = np.diagonal(cov[s], offset=lag)  # covariances of all task pairs `lag` positions apart
-        cov_by_lag[s, j] = np.nanmean(pairs)
-mean = np.nanmean(cov_by_lag, axis=0)
-sem = np.nanstd(cov_by_lag, axis=0) / np.sqrt(n_sub)
-
-plt.figure(figsize=(6, 4))
-plt.errorbar(lags, mean, yerr=sem, marker='o')
-plt.xlabel("Task position difference (lag)")
-plt.ylabel("Mean covariance")
-plt.title("Covariance decay with task position (Cortex)")
-plt.ylim(bottom=0)
-plt.gca().spines[['top', 'right']].set_visible(False)
-plt.savefig(f"{save_dir}/carryover_tempAutocorrelation/temp_auto.pdf", bbox_inches='tight')
-plt.show()
+np.save(os.path.join(repo_dir, 'eval_tsvs', 'temporal_autocorrelation_cov.npy'), cov)
