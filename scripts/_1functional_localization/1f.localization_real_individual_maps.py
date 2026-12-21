@@ -1,10 +1,9 @@
-# Supplementary figure: individual cerebellar language ROIs for the two subjects with the highest fSNR,
+# Supplementary figure: individual cerebellar language ROIs for the three subjects with the highest fSNR,
 # using the single-contrast localizer with a fixed threshold (top row) and the multi-task localizer (bottom row).
 # Uses the same localizers, threshold matching and fSNR estimate as 1d.localization_real.py.
 
 import numpy as np
 import matplotlib.pyplot as plt
-from matplotlib.colors import LinearSegmentedColormap
 from scipy.optimize import brentq
 import torch as pt
 import nitools as nt
@@ -18,7 +17,7 @@ import OptimalBattery.construct as ct
 from OptimalBattery.global_config import save_dir, data_dir
 
 save_plot = False
-n_show = 2  # number of subjects to show (highest fSNR)
+n_show = 3  # number of subjects to show (highest fSNR)
 
 ############## Load data ##############
 space = 'SUIT3'
@@ -89,10 +88,10 @@ show = np.argsort(fsnr)[::-1][:n_show]
 print('Subjects shown (highest fSNR):', [(subj[s], round(fsnr[s], 4)) for s in show])
 
 ############## Plot: rows = localizer, columns = subjects ##############
-rows = {'Contrast-fixed': (contrasts_fixed, '#005788'), 'Multi-task': (Uhats_multi_collapsed, '#A34700')}
+rows = {'Contrast-fixed': contrasts_fixed, 'Multi-task': Uhats_multi_collapsed}
+cmap = 'coolwarm'  # same map for both rows: blue = outside the ROI, red = inside
 fig, axes = plt.subplots(len(rows), n_show, figsize=(5 * n_show, 4.5 * len(rows)))
-for r, (name, (masks, color)) in enumerate(rows.items()):
-    cmap = LinearSegmentedColormap.from_list(name, ['#e6e6e6', color])
+for r, (name, masks) in enumerate(rows.items()):
     for c, s in enumerate(show):
         roi = np.where(fov == 1, np.asarray(masks[s], dtype=float), np.nan)  # outside right hemisphere: not shown
         img = suit.flatmap.vol_to_surf(atlas.data_to_nifti(roi), space='SUIT', stats='nanmean', ignore_zeros=False)
@@ -100,7 +99,7 @@ for r, (name, (masks, color)) in enumerate(rows.items()):
         suit.flatmap.plot(img, overlay_type='func', cscale=[0, 1], cmap=cmap, colorbar=False, new_figure=False)
         axes[r, c].axis('off')
         if r == 0:
-            axes[r, c].set_title(f'{subj[s]} (fSNR = {fsnr[s]:.3f})')
+            axes[r, c].set_title(subj[s])
         if c == 0:
             axes[r, c].text(-0.05, 0.5, name, transform=axes[r, c].transAxes, rotation=90, va='center', ha='right', fontsize=12)
 plt.tight_layout()
